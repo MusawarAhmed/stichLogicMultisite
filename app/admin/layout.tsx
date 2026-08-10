@@ -8,10 +8,14 @@ export const metadata: Metadata = {
   description: 'High-performance admin architecture and global controls',
 };
 
+import { Suspense } from 'react';
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminThemeProvider>
-      <AdminLayoutClient>{children}</AdminLayoutClient>
+      <Suspense fallback={<div className="flex h-screen items-center justify-center">Loading Architecture...</div>}>
+        <AdminLayoutClient>{children}</AdminLayoutClient>
+      </Suspense>
     </AdminThemeProvider>
   );
 }

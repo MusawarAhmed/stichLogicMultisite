@@ -358,12 +358,11 @@ export async function dbGetPastPapers() {
       merged.push({
         id: `PP-DYN-${courseCode}`,
         course_code: courseCode,
+        department: courseCode.replace(/[0-9]/g, ''),
         title: `Virtual University ${courseCode} Past Papers`,
-        description: `Download solved past papers and current submissions for ${courseCode}.`,
-        tags: ["Final Term", "Midterm"],
         links: [
-          { title: `${courseCode} Midterm Solved`, url: "#", type: "pdf", size: "2 MB" },
-          { title: `${courseCode} Final Term Mega File`, url: "#", type: "pdf", size: "5 MB" }
+          { title: `${courseCode} Midterm Solved`, url: "#" },
+          { title: `${courseCode} Final Term Mega File`, url: "#" }
         ],
         current_papers: currentPapers
       });
