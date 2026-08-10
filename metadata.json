@@ -1,0 +1,6 @@
+{
+  "name": "Stitch Logic",
+  "description": "Massive all-in-one digital platform featuring e-commerce, LMS, SaaS dashboard, and promotional pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
