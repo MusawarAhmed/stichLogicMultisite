@@ -11,6 +11,10 @@ import { ActionButton, notify } from '@/components/UIFeedback';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { BrainCircuit, Upload, CheckSquare, ExternalLink } from 'lucide-react';
 
+const getTimestamp = () => Date.now();
+const getRandomInt = () => Math.floor(100 + Math.random() * 900);
+const getRandomElement = (arr: any[]) => arr[Math.floor(Math.random() * arr.length)];
+
 const HighlightText = ({ text, highlight }: { text: string, highlight: string }) => {
   if (!highlight.trim()) return <>{text}</>;
   const parts = text.split(new RegExp(`(${highlight})`, 'gi'));
@@ -87,6 +91,13 @@ function EducationContent() {
   const [ppTitle, setPPTitle] = useState('');
   const [ppLinks, setPPLinks] = useState<{ title: string, url: string }[]>([{ title: '', url: '' }]);
 
+  // Bulk Links Modal
+  const [isBulkLinkModalOpen, setIsBulkLinkModalOpen] = useState(false);
+  const [isBulkSubmitting, setIsBulkSubmitting] = useState(false);
+  const [bulkCourseCode, setBulkCourseCode] = useState('');
+  const [bulkLinkType, setBulkLinkType] = useState('Midterm');
+  const [bulkLinksText, setBulkLinksText] = useState('');
+
   const loadData = useCallback(async () => {
     setLoadingCourses(true);
     setLoadingMaterials(true);
@@ -118,7 +129,7 @@ function EducationContent() {
     if (!courseCode || !courseName) return;
     setIsCourseSubmitting(true);
     const newCourse = {
-      id: `CRS-${Math.floor(100 + Math.random() * 900)}`,
+      id: `CRS-${getRandomInt()}`,
       code: courseCode.toUpperCase().trim(),
       name: courseName,
       students: 0,
@@ -154,7 +165,7 @@ function EducationContent() {
       course_code: matCourseCode.toUpperCase().trim(),
       title: matTitle,
       file_type: 'pdf',
-      file_id: matDriveLink || `drive_${matCourseCode.toLowerCase()}_${Date.now()}`,
+      file_id: matDriveLink || `drive_${matCourseCode.toLowerCase()}_${getTimestamp()}`,
       department: dept.toUpperCase()
     };
 
@@ -252,6 +263,47 @@ function EducationContent() {
     }
   };
 
+  const handleBulkLinksSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bulkCourseCode || !bulkLinksText) return;
+    setIsBulkSubmitting(true);
+
+    const urls = bulkLinksText.split(/[\n,]+/).map(u => u.trim()).filter(u => u.length > 0);
+    
+    // Grab existing past paper for this course
+    const existingPP = pastPapers.find((p: any) => p.course_code === bulkCourseCode.toUpperCase().trim());
+    
+    const newLinksToAdd = urls.map((url, i) => ({
+      title: `${bulkLinkType} File ${i + 1}`,
+      url: url
+    }));
+
+    let updated;
+    if (existingPP) {
+      const updatedPP = {
+        ...existingPP,
+        links: [...(existingPP.links || []), ...newLinksToAdd]
+      };
+      updated = await dbSavePastPaper(updatedPP);
+    } else {
+      const newPP = {
+        course_code: bulkCourseCode.toUpperCase().trim(),
+        title: `${bulkCourseCode.toUpperCase().trim()} Past Papers`,
+        department: bulkCourseCode.replace(/[0-9]/g, '').toUpperCase(),
+        links: newLinksToAdd
+      };
+      updated = await dbSavePastPaper(newPP);
+    }
+
+    setPastPapers(updated);
+    setIsBulkSubmitting(false);
+    setIsBulkLinkModalOpen(false);
+    setBulkCourseCode('');
+    setBulkLinkType('Midterm');
+    setBulkLinksText('');
+    notify(`Added ${urls.length} links to ${bulkCourseCode.toUpperCase()}`, 'success');
+  };
+
   // --- Quiz Handlers ---
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -298,7 +350,7 @@ function EducationContent() {
 
         if (options.length > 0) {
           generatedQuestions.push({
-            id: `Q-IMP-${Date.now()}-${index}`,
+            id: `Q-IMP-${getTimestamp()}-${index}`,
             courseCode: quizCourseCode.toUpperCase().trim(),
             question: questionText,
             options,
@@ -315,10 +367,10 @@ function EducationContent() {
           const words = clean.split(' ');
           const longWords = words.filter(w => w.length > 5);
           if (longWords.length > 0) {
-            const answer = longWords[Math.floor(Math.random() * longWords.length)].replace(/[.,!?;:]/g, '');
+            const answer = getRandomElement(longWords).replace(/[.,!?;:]/g, '');
             const questionText = clean.replace(answer, '________');
             generatedQuestions.push({
-              id: `Q-HEU-${Date.now()}-${index}`,
+              id: `Q-HEU-${getTimestamp()}-${index}`,
               courseCode: quizCourseCode.toUpperCase().trim(),
               question: questionText,
               options: [answer, 'Random Distractor 1', 'Random Distractor 2', 'Random Distractor 3'],
@@ -699,6 +751,9 @@ function EducationContent() {
               </Link>
             </div>
             <div className="flex gap-2">
+              <ActionButton variant="secondary" onClick={() => setIsBulkLinkModalOpen(true)}>
+                <Plus className="w-3.5 h-3.5" /> Bulk Add Links
+              </ActionButton>
               <ActionButton variant="primary" onClick={() => { resetPPForm(); setIsPPModalOpen(true); }}>
                 <Plus className="w-3.5 h-3.5" /> Add Past Papers
               </ActionButton>
@@ -1032,6 +1087,63 @@ function EducationContent() {
               <div className="flex justify-end gap-3 mt-6 pt-4 shrink-0">
                 <button type="button" onClick={() => { setIsPPModalOpen(false); resetPPForm(); }} className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-white">Cancel</button>
                 <ActionButton type="submit" loading={isPPSubmitting} variant="primary">{editingPPId ? 'Update Past Papers' : 'Save Past Papers'}</ActionButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {isBulkLinkModalOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-[#121214] border border-slate-200 dark:border-[#1F1F22] rounded-lg p-6 w-full max-w-2xl shadow-xl max-h-[90vh] flex flex-col">
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white shrink-0">Bulk Add Links</h2>
+            <form onSubmit={handleBulkLinksSubmit} className="space-y-4 overflow-y-auto pr-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-mono text-slate-500 dark:text-[#888] mb-1">COURSE CODE</label>
+                  <input 
+                    required 
+                    list="bulk-courses-list"
+                    value={bulkCourseCode} 
+                    onChange={e => setBulkCourseCode(e.target.value)} 
+                    placeholder="e.g. CS201"
+                    className="w-full bg-slate-50 dark:bg-[#0A0A0B] border border-slate-300 dark:border-[#333] rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#F27D26]" 
+                  />
+                  <datalist id="bulk-courses-list">
+                    {courses.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                    {pastPapers.map(pp => <option key={pp.course_code} value={pp.course_code}>{pp.title}</option>)}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-xs font-mono text-slate-500 dark:text-[#888] mb-1">FILE TYPE / CATEGORY</label>
+                  <select 
+                    value={bulkLinkType} 
+                    onChange={e => setBulkLinkType(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-[#0A0A0B] border border-slate-300 dark:border-[#333] rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#F27D26]"
+                  >
+                    <option value="Midterm">Midterm Preparation</option>
+                    <option value="Final Term">Final Term Mega File</option>
+                    <option value="Current Midterm">Current Midterm Submission</option>
+                    <option value="Current Final">Current Final Submission</option>
+                    <option value="General">General / Others</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-xs font-mono text-slate-500 dark:text-[#888] mb-1">LINKS (Comma separated or line breaks)</label>
+                <textarea
+                  required
+                  value={bulkLinksText}
+                  onChange={e => setBulkLinksText(e.target.value)}
+                  placeholder="https://drive.google.com/...&#10;https://drive.google.com/..."
+                  className="w-full h-40 bg-slate-50 dark:bg-[#0A0A0B] border border-slate-300 dark:border-[#333] rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#F27D26] font-mono"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6 pt-4 shrink-0">
+                <button type="button" onClick={() => setIsBulkLinkModalOpen(false)} className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-white">Cancel</button>
+                <ActionButton type="submit" loading={isBulkSubmitting} variant="primary">Add Links</ActionButton>
               </div>
             </form>
           </div>

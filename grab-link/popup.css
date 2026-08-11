@@ -1,0 +1,100 @@
+body {
+  width: 400px;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+h3 {
+  margin: 0;
+  color: #333;
+}
+
+#copyBtn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#copyBtn:hover {
+  background-color: #45a049;
+}
+
+.tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background-color: #e0e0e0;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tab-btn.active {
+  background-color: #2196F3;
+  color: white;
+}
+
+.link-container {
+  max-height: 300px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 5px;
+}
+
+#linkList {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+#linkList li {
+  padding: 5px;
+  border-bottom: 1px solid #eee;
+  word-break: break-all;
+  font-size: 12px;
+}
+
+#linkList li:last-child {
+  border-bottom: none;
+}
+
+#linkList li a {
+  color: #1a0dab;
+  text-decoration: none;
+}
+
+#linkList li a:hover {
+  text-decoration: underline;
+}
+
+.hidden {
+  display: none;
+}
+
+#noLinksMsg {
+  text-align: center;
+  color: #777;
+  padding: 10px;
+  font-size: 12px;
+}
