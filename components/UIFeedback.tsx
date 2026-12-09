@@ -44,22 +44,22 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
+    <div className="fixed bottom-5 right-5 z-[99998] flex flex-col gap-2.5 max-w-sm pointer-events-none">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg text-xs font-semibold shadow-xl border animate-in slide-in-from-bottom-2 duration-200 ${
+          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl border backdrop-blur-md transition-all duration-200 animate-in slide-in-from-bottom-2 ${
             t.type === 'success'
-              ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/30'
+              ? 'bg-emerald-950/95 text-emerald-300 border-emerald-500/40 shadow-emerald-950/50'
               : t.type === 'error'
-              ? 'bg-rose-950/90 text-rose-300 border-rose-500/30'
-              : 'bg-zinc-900/95 text-zinc-200 border-zinc-700/50'
+              ? 'bg-rose-950/95 text-rose-300 border-rose-500/40 shadow-rose-950/50'
+              : 'bg-zinc-900/95 text-zinc-100 border-zinc-700/60 shadow-black/60'
           }`}
         >
           {t.type === 'success' && <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />}
           {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
-          {t.type === 'info' && <Info className="w-4 h-4 text-amber-400 shrink-0" />}
-          <span className="flex-1">{t.message}</span>
+          {t.type === 'info' && <Info className="w-4 h-4 text-[#263EF6] shrink-0" />}
+          <span className="flex-1 leading-relaxed">{t.message}</span>
         </div>
       ))}
     </div>
@@ -71,6 +71,9 @@ let preloaderListeners: ((loading: boolean) => void)[] = [];
 
 export function setGlobalLoading(isLoading: boolean) {
   preloaderListeners.forEach((l) => l(isLoading));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(isLoading ? 'stitch-loading-start' : 'stitch-loading-stop'));
+  }
 }
 
 export function PreloaderBar() {
@@ -86,8 +89,8 @@ export function PreloaderBar() {
   if (!loading) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-800 overflow-hidden">
-      <div className="h-full bg-[#F27D26] animate-pulse w-full"></div>
+    <div className="fixed top-0 left-0 right-0 z-[99999] h-[3px] bg-zinc-900/40 overflow-hidden">
+      <div className="h-full bg-gradient-to-r from-[#263EF6] via-[#A0FF00] to-[#00FFA0] animate-pulse w-full shadow-[0_0_8px_#263EF6]"></div>
     </div>
   );
 }
@@ -108,9 +111,9 @@ export function ActionButton({
   ...props
 }: ActionButtonProps) {
   const variantStyles = {
-    primary: 'bg-[#F27D26] hover:bg-[#d96a1e] text-black font-semibold',
+    primary: 'bg-[#263EF6] hover:bg-[#1e33d6] text-white font-semibold shadow-sm shadow-[#263EF6]/20',
     secondary: 'bg-zinc-800 hover:bg-zinc-700 text-white font-medium border border-zinc-700',
-    purple: 'bg-[#A855F7] hover:bg-[#9333EA] text-white font-semibold',
+    purple: 'bg-[#00FFA0] hover:bg-[#9333EA] text-white font-semibold shadow-sm shadow-purple-500/20',
     teal: 'bg-[#14B8A6] hover:bg-[#0D9488] text-black font-semibold',
     danger: 'bg-rose-600 hover:bg-rose-700 text-white font-semibold',
   };
@@ -118,7 +121,7 @@ export function ActionButton({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs rounded transition-all duration-150 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs rounded-lg transition-all duration-150 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : null}

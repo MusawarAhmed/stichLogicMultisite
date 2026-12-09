@@ -4,7 +4,7 @@ import currentPapersData from './current_papers.json';
 // Dynamic Database & Storage Pipeline for Stitch Logic Admin & LMS Engine
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'stitch_db_products',
+  PRODUCTS: 'stitch_db_products_v3',
   COURSES: 'stitch_db_courses',
   MATERIALS: 'stitch_db_materials_v2',
   CAMPAIGNS: 'stitch_db_campaigns',
@@ -12,6 +12,9 @@ const STORAGE_KEYS = {
   LOGS: 'stitch_db_logs',
   QUIZZES: 'stitch_db_quizzes',
   PAST_PAPERS: 'stitch_db_past_papers',
+  CART: 'stitch_db_cart_v2',
+  WISHLIST: 'stitch_db_wishlist_v2',
+  ORDERS: 'stitch_db_orders_v2',
 };
 
 const DEFAULT_QUIZZES = [
@@ -23,11 +26,292 @@ const DEFAULT_QUIZZES = [
 ];
 
 // Initial Seed Data
-const DEFAULT_PRODUCTS = [
-  { id: 'PROD-101', name: 'Quantum Core Processor v2', price: 899.00, stock: 45, status: 'Active', sku: 'QCP-V2-01' },
-  { id: 'PROD-102', name: 'Neural Fabric Interface Kit', price: 1249.50, stock: 12, status: 'Active', sku: 'NFI-KIT-02' },
-  { id: 'PROD-103', name: 'Edge Gateway Telemetry Node', price: 450.00, stock: 0, status: 'Out of Stock', sku: 'EGT-NODE-03' },
-  { id: 'PROD-104', name: 'Stitch Cybernetics Mod', price: 2100.00, stock: 8, status: 'Active', sku: 'SCM-MOD-04' },
+export interface Product {
+  id: string;
+  name: string;
+  tagline?: string;
+  category: string;
+  price: number;
+  comparePrice?: number;
+  stock: number;
+  sku: string;
+  status: string;
+  rating: number;
+  reviewsCount: number;
+  badge?: string;
+  images: string[];
+  description: string;
+  features?: string[];
+  specs?: Record<string, string>;
+  featured?: boolean;
+}
+
+export interface CartItem {
+  id: string;
+  productId: string;
+  name: string;
+  price: number;
+  comparePrice?: number;
+  image: string;
+  category: string;
+  quantity: number;
+}
+
+// Initial Seed Data - High Performance Modern E-Commerce Catalog
+const DEFAULT_PRODUCTS: Product[] = [
+  {
+    id: 'PROD-101',
+    name: 'Quantum Core Processor v2',
+    tagline: 'Superconducting 64-Qubit Architecture for Enterprise Edge Computing',
+    category: 'Processors',
+    price: 899.00,
+    comparePrice: 1049.00,
+    stock: 45,
+    sku: 'QCP-V2-01',
+    status: 'In Stock',
+    rating: 4.9,
+    reviewsCount: 128,
+    badge: 'BESTSELLER',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=1000&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Engineered for uncompromising computational power, the Quantum Core Processor v2 delivers quantum-simulated parallelism directly to your compute cluster. Manufactured on an ultra-dense 3nm hybrid substrate with cryogenic-grade thermal dissipation.',
+    features: [
+      'Sub-picosecond instruction pipelines',
+      'Integrated Neural Tensor Acceleration Matrix',
+      'Hardware-level zero-trust cryptographic coprocessor',
+      'Compatible with Stitch Quantum Rack-Mount chassis'
+    ],
+    specs: {
+      'Architecture': '64-Qubit Hybrid RISC-V',
+      'Process Node': '3nm Monolithic FinFET',
+      'Thermal Design Power': '65W TDP',
+      'Interface': 'PCIe 5.0 x16 / CXL 2.0',
+      'Cache': '128MB High-Bandwidth L3'
+    }
+  },
+  {
+    id: 'PROD-102',
+    name: 'Neural Fabric Interface Kit',
+    tagline: 'Direct Neural Telemetry & Cognitive Biofeedback Array',
+    category: 'Wearables',
+    price: 1249.50,
+    comparePrice: 1499.00,
+    stock: 12,
+    sku: 'NFI-KIT-02',
+    status: 'In Stock',
+    rating: 4.8,
+    reviewsCount: 64,
+    badge: 'NEW',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=1000&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'A featherweight carbon-mesh headband equipped with 128 non-invasive micro-sensors. Delivers real-time cognitive workload telemetry, focus optimization, and sub-millisecond EEG biofeedback for neuro-developers and researchers.',
+    features: [
+      '128 ultra-conductive dry micro-electrodes',
+      'Medical-grade 24-bit ADC resolution',
+      'Zero-latency 2.4GHz RF and Bluetooth LE 5.4',
+      'Ergonomic memory-titanium adjustable band'
+    ],
+    specs: {
+      'Sensors': '128-channel dry electrode array',
+      'Sample Rate': '2000 samples/sec per channel',
+      'Battery Life': '28 Continuous Hours',
+      'Weight': '118 grams',
+      'App Support': 'macOS, Windows, iOS, Stitch OS'
+    }
+  },
+  {
+    id: 'PROD-103',
+    name: 'Edge Gateway Telemetry Node',
+    tagline: 'Industrial IoT Router with Real-Time Cryptographic Tunneling',
+    category: 'Networking',
+    price: 450.00,
+    comparePrice: 499.00,
+    stock: 0,
+    sku: 'EGT-NODE-03',
+    status: 'Out of Stock',
+    rating: 4.6,
+    reviewsCount: 42,
+    badge: 'POPULAR',
+    featured: false,
+    images: [
+      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Hardened edge telemetry router built for harsh industrial environments and edge data collection. Features automated multi-homed WAN failover and wire-speed WireGuard encryption.',
+    features: [
+      'Dual redundant 10Gbps SFP+ ports',
+      'Fanless passive aluminum heat-dissipation casing',
+      'Tamper-evident TPM 2.0 cryptographic vault',
+      'Full API telemetry control via Stitch Admin'
+    ],
+    specs: {
+      'Throughput': '19.8 Gbps wire-speed routing',
+      'Operating Temp': '-40C to +85C',
+      'Power Input': 'Dual redundant PoE+ or 12-48V DC',
+      'Enclosure': 'IP67 Ruggedized Milled Aluminum'
+    }
+  },
+  {
+    id: 'PROD-104',
+    name: 'Stitch Cybernetics Mod v4',
+    tagline: 'Modular Bionic Actuator with Dynamic Load Balancing',
+    category: 'Cybernetics',
+    price: 2100.00,
+    comparePrice: 2450.00,
+    stock: 8,
+    sku: 'SCM-MOD-04',
+    status: 'Low Stock',
+    rating: 5.0,
+    reviewsCount: 19,
+    badge: 'LIMITED',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'High-torque brushless servo modification engineered for robotics prototyping and precision kinetic rigs. Features closed-loop optical encoders and custom field-oriented control.',
+    features: [
+      'Aerospace grade titanium-alloy planetary gears',
+      'Integrated torque & thermal strain gauges',
+      'CAN-FD and RS-485 daisy-chain interfaces',
+      'Programmable via Python, Rust, and Stitch SDK'
+    ],
+    specs: {
+      'Peak Torque': '380 Nm burst / 190 Nm continuous',
+      'Encoder Resolution': '19-bit absolute magnetic encoder',
+      'Weight': '680g',
+      'Supply Voltage': '48V - 60V DC'
+    }
+  },
+  {
+    id: 'PROD-105',
+    name: 'AeroVibe Spatial Audio Headset',
+    tagline: 'Planar Magnetic Precision Sound with Zero-Lag RF Link',
+    category: 'Audio',
+    price: 349.00,
+    comparePrice: 399.00,
+    stock: 32,
+    sku: 'AV-SP-05',
+    status: 'In Stock',
+    rating: 4.9,
+    reviewsCount: 95,
+    badge: 'HOT',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Reference-grade wireless audio headset featuring custom 50mm planar magnetic transducers. Delivers crystal clear spatial staging, deep sub-bass reproduction, and studio accuracy.',
+    features: [
+      '50mm Planar Magnetic driver diaphragms',
+      'Hybrid Active Noise Cancellation with transparency pass-through',
+      'Lossless 2.4GHz ultra-low latency wireless dongle included',
+      'Plush cooling-gel memory foam ear cushions'
+    ],
+    specs: {
+      'Frequency Response': '5Hz - 45,000Hz',
+      'Battery Life': '55 Hours (ANC off) / 40 Hours (ANC on)',
+      'Charging': 'USB-C Fast Charge (10 min = 6 hrs playback)',
+      'Connectivity': '2.4GHz RF, Bluetooth 5.4, 3.5mm analog'
+    }
+  },
+  {
+    id: 'PROD-106',
+    name: 'Apex Pro Magnetic Keydeck',
+    tagline: 'Hall-Effect Magnetic Switches with Rapid Trigger Tech',
+    category: 'Peripherals',
+    price: 229.00,
+    comparePrice: 279.00,
+    stock: 24,
+    sku: 'APEX-KB-06',
+    status: 'In Stock',
+    rating: 4.7,
+    reviewsCount: 78,
+    badge: 'SALE',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Solid CNC anodized aluminum frame equipped with magnetic hall effect switches. Customize actuation distance on every individual key from 0.1mm to 4.0mm with 8000Hz hyper-polling.',
+    features: [
+      'Rapid Trigger technology for instant key reset',
+      'Gasket-mounted acoustic dampening with poron foam',
+      'PBT double-shot shine-through keycaps',
+      'Detachable braided USB-C cable'
+    ],
+    specs: {
+      'Polling Rate': '8,000 Hz True Hardware Polling',
+      'Actuation Point': '0.1mm - 4.0mm adjustable per-key',
+      'Chassis': '6063 Anodized CNC Aircraft Aluminum',
+      'Weight': '1.35 kg'
+    }
+  },
+  {
+    id: 'PROD-107',
+    name: 'HoloVision OLED Smart Optics',
+    tagline: 'Micro-OLED Augmented Heads-Up Display Glasses',
+    category: 'Wearables',
+    price: 799.00,
+    comparePrice: 899.00,
+    stock: 15,
+    sku: 'HVIS-07',
+    status: 'In Stock',
+    rating: 4.8,
+    reviewsCount: 53,
+    badge: 'TRENDING',
+    featured: false,
+    images: [
+      'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Featherlight smart eyewear projecting an expansive virtual 120-inch micro-OLED display in full color. Experience immersive coding workspaces, telemetry monitoring, and hands-free AR.',
+    features: [
+      'Dual Sony 0.71-inch Micro-OLED displays at 1080p per eye',
+      'Precision optical waveguides with 90% optical transparency',
+      'Built-in stereo directional open-ear micro-speakers',
+      'Electrochromic tint dimming glass button'
+    ],
+    specs: {
+      'Perceived Size': '120-inch virtual canvas at 3 meters',
+      'Brightness': 'Up to 1800 nits peak',
+      'Weight': '76 grams',
+      'Compatibility': 'USB-C DisplayPort Alt Mode (Mac, Windows, Android)'
+    }
+  },
+  {
+    id: 'PROD-108',
+    name: 'ChronoPulse Titanium Smartwatch',
+    tagline: 'Sapphire Crystal Biometric Health & Telemetry Companion',
+    category: 'Wearables',
+    price: 499.00,
+    comparePrice: 599.00,
+    stock: 18,
+    sku: 'CHRONO-08',
+    status: 'In Stock',
+    rating: 4.9,
+    reviewsCount: 110,
+    badge: 'TOP RATED',
+    featured: true,
+    images: [
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000&auto=format&fit=crop&q=80'
+    ],
+    description: 'Forged from Grade 5 aerospace titanium with sapphire crystal lens. Tracks continuous multi-wavelength photoplethysmography, ECG rhythms, blood oxygenation, and sleep architecture.',
+    features: [
+      'Always-on 1.4-inch LTPO AMOLED display (60Hz)',
+      '10 ATM 100-meter waterproof rating with diving mode',
+      'Dual-frequency GNSS GPS with offline topographic mapping',
+      '14 days standard battery life on a single inductive charge'
+    ],
+    specs: {
+      'Case Diameter': '46mm Grade 5 Titanium',
+      'Glass': 'Sapphire Crystal scratch-proof glass',
+      'Water Resistance': '10 ATM (100 meters / 330 ft)',
+      'Battery Reserve': '14 days typical / 48 hours continuous GPS'
+    }
+  }
 ];
 
 const DEFAULT_COURSES = [
@@ -492,6 +776,14 @@ const DEFAULT_LOGS = [
   { id: 'LOG-893', timestamp: '10:44:20', event: 'VU_HANDOUTS_DOWNLOADED', status: 'SUCCESS', latency: '18ms' },
 ];
 
+const DEFAULT_ORDERS = [
+  { id: 'ORD-7712', customer: 'Dr. Evelyn Vance', email: 'vance@blackmesa.tech', total: 2148.50, items: 2, status: 'Processing', date: '2026-11-12' },
+  { id: 'ORD-7711', customer: 'Marcus Sterling', email: 'marcus@hyperion.io', total: 899.00, items: 1, status: 'Shipped', date: '2026-11-11' },
+  { id: 'ORD-7710', customer: 'Amina Khatun', email: 'amina.k@synthwave.co', total: 578.00, items: 2, status: 'Completed', date: '2026-11-10' },
+  { id: 'ORD-7709', customer: 'Julian Thorne', email: 'thorne@nexuscorp.net', total: 1249.50, items: 1, status: 'Completed', date: '2026-11-09' },
+  { id: 'ORD-7708', customer: 'Elena Rostova', email: 'rostova@orion.dev', total: 349.00, items: 1, status: 'Pending', date: '2026-11-08' },
+];
+
 // Helper functions for safe local storage persistence
 function getStoredData<T>(key: string, defaultValue: T): T {
   if (typeof window === 'undefined') return defaultValue;
@@ -513,28 +805,157 @@ function setStoredData<T>(key: string, value: T): void {
 }
 
 // E-Commerce Database API
-export async function dbGetProducts() {
+export async function dbGetProducts(): Promise<Product[]> {
   return getStoredData(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
 }
 
-export async function dbSaveProduct(product: any) {
+export async function dbGetProductById(id: string): Promise<Product | undefined> {
+  const products = await dbGetProducts();
+  return products.find((p) => p.id === id);
+}
+
+export async function dbSaveProduct(product: any): Promise<Product[]> {
   const products = await dbGetProducts();
   const index = products.findIndex((p: any) => p.id === product.id);
-  let updated;
+  let updated: Product[];
   if (index >= 0) {
     updated = [...products];
-    updated[index] = product;
+    updated[index] = { ...updated[index], ...product };
   } else {
-    updated = [product, ...products];
+    const newProduct: Product = {
+      ...product,
+      id: product.id || ('PROD-' + Math.floor(100 + Math.random() * 900)),
+      rating: product.rating ?? 5.0,
+      reviewsCount: product.reviewsCount ?? 1,
+      images: Array.isArray(product.images) && product.images.length > 0 ? product.images : [
+        'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=1000&auto=format&fit=crop&q=80'
+      ],
+      status: product.status || (product.stock > 10 ? 'In Stock' : product.stock > 0 ? 'Low Stock' : 'Out of Stock')
+    };
+    updated = [newProduct, ...products];
   }
   setStoredData(STORAGE_KEYS.PRODUCTS, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('stitch_products_updated'));
+  }
   return updated;
 }
 
-export async function dbDeleteProduct(id: string) {
+export async function dbDeleteProduct(id: string): Promise<Product[]> {
   const products = await dbGetProducts();
   const updated = products.filter((p: any) => p.id !== id);
   setStoredData(STORAGE_KEYS.PRODUCTS, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('stitch_products_updated'));
+  }
+  return updated;
+}
+
+// Cart Management API
+export async function dbGetCart(): Promise<CartItem[]> {
+  return getStoredData(STORAGE_KEYS.CART, []);
+}
+
+export async function dbAddToCart(product: any, quantity: number = 1): Promise<CartItem[]> {
+  const cart = await dbGetCart();
+  const existingIndex = cart.findIndex((item) => item.productId === product.id);
+  let updated: CartItem[];
+
+  if (existingIndex >= 0) {
+    updated = [...cart];
+    updated[existingIndex].quantity += quantity;
+  } else {
+    const newItem: CartItem = {
+      id: 'CART-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      image: Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600&auto=format&fit=crop&q=80',
+      category: product.category || 'Tech',
+      quantity: quantity
+    };
+    updated = [newItem, ...cart];
+  }
+
+  setStoredData(STORAGE_KEYS.CART, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('stitch_cart_updated', { detail: updated }));
+  }
+  return updated;
+}
+
+export async function dbUpdateCartQty(productId: string, quantity: number): Promise<CartItem[]> {
+  const cart = await dbGetCart();
+  let updated: CartItem[];
+  if (quantity <= 0) {
+    updated = cart.filter((item) => item.productId !== productId);
+  } else {
+    updated = cart.map((item) =>
+      item.productId === productId ? { ...item, quantity } : item
+    );
+  }
+  setStoredData(STORAGE_KEYS.CART, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('stitch_cart_updated', { detail: updated }));
+  }
+  return updated;
+}
+
+export async function dbRemoveFromCart(productId: string): Promise<CartItem[]> {
+  return dbUpdateCartQty(productId, 0);
+}
+
+export async function dbClearCart(): Promise<CartItem[]> {
+  setStoredData(STORAGE_KEYS.CART, []);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('stitch_cart_updated', { detail: [] }));
+  }
+  return [];
+}
+
+// Wishlist Management API
+export async function dbGetWishlist(): Promise<string[]> {
+  return getStoredData(STORAGE_KEYS.WISHLIST, []);
+}
+
+export async function dbToggleWishlist(productId: string): Promise<string[]> {
+  const wishlist = await dbGetWishlist();
+  const exists = wishlist.includes(productId);
+  const updated = exists ? wishlist.filter((id) => id !== productId) : [...wishlist, productId];
+  setStoredData(STORAGE_KEYS.WISHLIST, updated);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('stitch_wishlist_updated', { detail: updated }));
+  }
+  return updated;
+}
+
+// Orders API
+export async function dbGetOrders(): Promise<any[]> {
+  return getStoredData(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS);
+}
+
+export async function dbCreateOrder(orderData: { customer: string; email: string; total: number; items: number; cartItems?: any[] }): Promise<any> {
+  const orders = await dbGetOrders();
+  const newOrder = {
+    id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+    customer: orderData.customer,
+    email: orderData.email,
+    total: orderData.total,
+    items: orderData.items,
+    status: 'Processing',
+    date: new Date().toISOString().split('T')[0],
+  };
+  const updated = [newOrder, ...orders];
+  setStoredData(STORAGE_KEYS.ORDERS, updated);
+  await dbClearCart();
+  return newOrder;
+}
+
+export async function dbUpdateOrderStatus(id: string, status: string): Promise<any[]> {
+  const orders = await dbGetOrders();
+  const updated = orders.map((o) => (o.id === id ? { ...o, status } : o));
+  setStoredData(STORAGE_KEYS.ORDERS, updated);
   return updated;
 }
 
@@ -739,6 +1160,4 @@ export async function dbDeleteQuizQuestion(id: string) {
   return updated;
 }
 
-export async function dbGetOrders() { return []; }
-export async function dbUpdateOrderStatus(id?: string, status?: string) { return []; }
 export async function dbAddLog(event?: any, status?: any, latency?: any) { return []; }

@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --sf-primary: #263EF6;
+  --sf-accent: #A0FF00;
+  --sf-mint: #00FFA0;
+}

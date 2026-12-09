@@ -1,95 +1,128 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import '../globals.css';
 import Link from 'next/link';
 import UserMenu from './UserMenu';
-import { ChevronDown } from 'lucide-react';
+import CartDrawer from '@/components/CartDrawer';
+import MegaMenu from '@/components/MegaMenu';
+import { ThemeToggle } from '@/components/ThemeProvider';
+import { ShoppingBag } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Stitch Logic | Digital Platform',
-  description: 'The massive all-in-one digital platform for commerce, learning, and business.',
+  title: 'Stitch Logic | Modern Hardware & E-Commerce Store',
+  description: 'Next-generation computing hardware, neural interfaces, spatial audio, and modular tech.',
 };
 
-export default function FrontendLayout({children}: {children: React.ReactNode}) {
+export default function FrontendLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col min-h-screen bg-white text-zinc-900 font-sans antialiased selection:bg-[#F27D26] selection:text-white">
-      <header className='sticky top-0 z-50 flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-md border-b border-zinc-200'>
-        <div className='flex items-center gap-4'>
-          <div className='w-8 h-8 bg-[#F27D26] flex items-center justify-center font-bold text-white rounded-sm'>SL</div>
-          <h1 className='text-xl font-bold tracking-tight'>
-            <Link href="/">Stitch Logic</Link> 
-          </h1>
-        </div>
-        <nav className='hidden md:flex items-center gap-8 text-sm font-medium'>
-          <Link href="#commerce" className="hover:text-[#F27D26] transition-colors">Commerce</Link>
-          <Link href="#learning" className="hover:text-[#A855F7] transition-colors">Learning</Link>
-          <Link href="#saas" className="hover:text-[#60A5FA] transition-colors">SaaS</Link>
-          <Link href="#promo" className="hover:text-[#EAB308] transition-colors">Promo</Link>
-          <Link href="/handouts" className="hover:text-[#14B8A6] transition-colors">VU Handouts</Link>
-          <div className="relative group py-2">
-            <Link href="/pastpapers" className="hover:text-[#F27D26] transition-colors flex items-center gap-1">
-              Past Papers <ChevronDown className="w-4 h-4 opacity-70 group-hover:rotate-180 transition-transform" />
-            </Link>
-            <div className="absolute top-full left-0 pt-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 z-50">
-              <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-2 w-56 flex flex-col gap-1">
-                <Link href="/pastpapers?type=midterm" className="px-4 py-2 hover:bg-orange-50 hover:text-[#F27D26] text-slate-700 text-sm font-medium rounded-lg transition-colors">VU Midterm Past Papers</Link>
-                <Link href="/pastpapers?type=current-mid" className="px-4 py-2 hover:bg-orange-50 hover:text-[#F27D26] text-slate-700 text-sm font-medium rounded-lg transition-colors">VU Current Midterm Papers</Link>
-                <Link href="/pastpapers?type=finalterm" className="px-4 py-2 hover:bg-orange-50 hover:text-[#F27D26] text-slate-700 text-sm font-medium rounded-lg transition-colors">VU Final Term Past Papers</Link>
-                <Link href="/pastpapers?type=current-final" className="px-4 py-2 hover:bg-orange-50 hover:text-[#F27D26] text-slate-700 text-sm font-medium rounded-lg transition-colors">Current VU Final Term Papers</Link>
-              </div>
+    <div className="flex flex-col min-h-screen bg-white text-zinc-900 dark:bg-[#0A0A0A] dark:text-white font-sans antialiased selection:bg-[#263EF6] selection:text-white transition-colors duration-200">
+      {/* Slim Top Announcement Bar */}
+      <div className="bg-zinc-950 dark:bg-[#141414] text-white text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-wide border-b border-zinc-800/60">
+        <span>FREE EXPRESS SHIPPING ON ORDERS OVER $500</span>
+        <span className="mx-2 text-zinc-500">•</span>
+        <Link href="/shop" className="text-[#A0FF00] hover:underline font-semibold">
+          Shop New Arrivals &rarr;
+        </Link>
+      </div>
+
+      <header className="sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-white/90 dark:bg-[#0A0A0A]/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/80 shadow-xs">
+        <div className="flex items-center gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 bg-[#263EF6] flex items-center justify-center font-bold text-white rounded-lg shadow-sm shadow-[#263EF6]/30 group-hover:scale-105 transition-transform">
+              SL
             </div>
-          </div>
-          <Link href="/quizzes" className="hover:text-[#F59E0B] transition-colors">Practice Quizzes</Link>
+            <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white group-hover:text-[#263EF6] dark:group-hover:text-[#A0FF00] transition-colors">
+              Stitch Logic
+            </span>
+          </Link>
+        </div>
+
+        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider">
+          <Link
+            href="/shop"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#263EF6] text-white hover:bg-[#1e33d6] transition-all shadow-sm shadow-[#263EF6]/25"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            Shop Store
+          </Link>
+          <MegaMenu />
+          <Link href="/shop?category=Processors" className="text-zinc-600 dark:text-zinc-300 hover:text-[#263EF6] dark:hover:text-[#A0FF00] transition-colors">
+            Processors
+          </Link>
+          <Link href="/shop?category=Wearables" className="text-zinc-600 dark:text-zinc-300 hover:text-[#263EF6] dark:hover:text-[#A0FF00] transition-colors">
+            Wearables
+          </Link>
+          <Link href="/shop?category=Audio" className="text-zinc-600 dark:text-zinc-300 hover:text-[#263EF6] dark:hover:text-[#A0FF00] transition-colors">
+            Audio
+          </Link>
+          <Link href="/admin/ecommerce" className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors font-mono text-[11px]">
+            Admin
+          </Link>
         </nav>
-        <div className='flex items-center gap-4'>
+
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+          <CartDrawer />
           <UserMenu />
         </div>
       </header>
-      
-      <main className='flex-1 flex flex-col'>
+
+      <main className="flex-1 flex flex-col">
         {children}
       </main>
-      
-      <footer className='bg-zinc-50 border-t border-zinc-200 py-12 px-6'>
-        <div className='max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8'>
-          <div>
-            <div className='flex items-center gap-3 mb-4'>
-              <div className='w-6 h-6 bg-[#F27D26] flex items-center justify-center font-bold text-white rounded-sm text-xs'>SL</div>
-              <h2 className='text-base font-bold'>Stitch Logic</h2>
+
+      <footer className="bg-zinc-50 dark:bg-[#0A0A0A] text-zinc-600 dark:text-zinc-300 border-t border-zinc-200 dark:border-zinc-800/80 py-16 px-6 transition-colors">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-7 h-7 bg-[#263EF6] flex items-center justify-center font-bold text-white rounded-lg text-xs">
+                SL
+              </div>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">Stitch Logic</h2>
             </div>
-            <p className="text-zinc-500 text-sm">Building the global digital architecture for tomorrow&apos;s businesses.</p>
+            <p className="text-zinc-500 dark:text-zinc-400 text-xs leading-relaxed">
+              Precision hardware e-commerce platform delivering next-gen processors, neural telemetry wearables, and spatial audio.
+            </p>
           </div>
+
           <div>
-            <h3 className="font-semibold mb-4 text-sm">Platform</h3>
-            <ul className="space-y-2 text-sm text-zinc-500">
-              <li><Link href="#commerce" className="hover:text-zinc-900">E-Commerce</Link></li>
-              <li><Link href="#learning" className="hover:text-zinc-900">LMS & Education</Link></li>
-              <li><Link href="/handouts" className="hover:text-[#14B8A6]">VU Handouts</Link></li>
-              <li><Link href="/pastpapers" className="hover:text-[#F27D26]">Past Papers</Link></li>
-              <li><Link href="/quizzes" className="hover:text-[#F59E0B]">Practice Quizzes</Link></li>
-              <li><Link href="#saas" className="hover:text-zinc-900">SaaS Dashboard</Link></li>
+            <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-900 dark:text-white mb-4">Hardware Store</h3>
+            <ul className="space-y-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <li><Link href="/shop" className="hover:text-[#263EF6] dark:hover:text-[#A0FF00] transition-colors">Complete Store Catalog</Link></li>
+              <li><Link href="/shop?category=Processors" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">Quantum Core Processors</Link></li>
+              <li><Link href="/shop?category=Wearables" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">Neural Fabric Interfaces</Link></li>
+              <li><Link href="/shop?category=Audio" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">Spatial Audio Headsets</Link></li>
+              <li><Link href="/shop?category=Networking" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">Edge Telemetry Gateways</Link></li>
             </ul>
           </div>
+
           <div>
-            <h3 className="font-semibold mb-4 text-sm">Company</h3>
-            <ul className="space-y-2 text-sm text-zinc-500">
-              <li><Link href="#" className="hover:text-zinc-900">About Us</Link></li>
-              <li><Link href="#" className="hover:text-zinc-900">Careers</Link></li>
-              <li><Link href="#" className="hover:text-zinc-900">Contact</Link></li>
+            <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-900 dark:text-white mb-4">Customer Care</h3>
+            <ul className="space-y-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <li><Link href="/shop" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">Express Air Shipping</Link></li>
+              <li><Link href="/shop" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">2-Year Hardware Warranty</Link></li>
+              <li><Link href="/shop" className="hover:text-[#263EF6] dark:hover:text-white transition-colors">30-Day Returns</Link></li>
             </ul>
           </div>
+
           <div>
-            <h3 className="font-semibold mb-4 text-sm">System</h3>
-            <ul className="space-y-2 text-sm text-zinc-500">
-              <li><Link href="/admin" className="hover:text-[#F27D26]">Admin Access</Link></li>
-              <li><span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-green-500"></div> All systems operational</span></li>
+            <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-900 dark:text-white mb-4">Admin &amp; System</h3>
+            <ul className="space-y-2.5 text-xs text-zinc-500 dark:text-zinc-400 font-mono text-[11px]">
+              <li><Link href="/admin/ecommerce" className="text-[#263EF6] dark:text-[#A0FF00] hover:underline flex items-center gap-1.5">E-Commerce Admin &rarr;</Link></li>
+              <li className="flex items-center gap-2 pt-2">
+                <span className="w-2 h-2 rounded-full bg-[#00FFA0] animate-pulse" />
+                <span className="text-emerald-600 dark:text-[#00FFA0] font-semibold">Store Telemetry Live</span>
+              </li>
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 text-sm text-zinc-400 flex justify-between items-center">
+
+        <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p>&copy; 2026 Stitch Logic Inc. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="#" className="hover:text-zinc-900">Privacy</Link>
-            <Link href="#" className="hover:text-zinc-900">Terms</Link>
+          <div className="flex gap-6 font-mono text-[11px]">
+            <Link href="/shop" className="hover:text-zinc-900 dark:hover:text-zinc-300">Catalog</Link>
+            <Link href="/admin/ecommerce" className="hover:text-zinc-900 dark:hover:text-zinc-300">Admin</Link>
+            <Link href="#" className="hover:text-zinc-900 dark:hover:text-zinc-300">Privacy</Link>
+            <Link href="#" className="hover:text-zinc-900 dark:hover:text-zinc-300">Terms</Link>
           </div>
         </div>
       </footer>
